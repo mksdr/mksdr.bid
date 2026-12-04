@@ -1,0 +1,23 @@
+#!/bin/sh
+# Read a message from the hook's file or from Git on standard input.
+if [ "$#" -gt 0 ]; then
+    exec < "$1"
+fi
+
+if LC_ALL=C awk '
+    {
+        sub(/\r$/, "")
+        if ($0 ~ /^[[:space:]]*$/) next
+        valid = ($0 ~ /^[A-Za-z][A-Za-z0-9-]*(\([^()[:space:][:cntrl:]]([^()[:cntrl:]]*[^()[:space:][:cntrl:]])?\))?!?: [^[:space:][:cntrl:]]/)
+        exit
+    }
+    END { exit !valid }
+'; then
+    exit 0
+fi
+
+printf '%s\n' \
+    'Invalid commit title. Use type(scope)!: description, with optional scope and !.' \
+    'Examples: feat(site): add project index' \
+    '          fix: correct the Atom link' >&2
+exit 1

@@ -1,0 +1,2 @@
+/.githooks/commit-msg text eol=lf
+/scripts/check-commit-message text eol=lf
