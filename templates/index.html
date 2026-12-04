@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="home-intro">
+  <div>
+    <h1>{{ section.title }}</h1>
+    <div class="lead">{{ section.content | safe }}</div>
+  </div>
+  {% if section.extra.topics %}
+  <section class="topics" aria-labelledby="topics-heading">
+    <h2 id="topics-heading">관심 분야</h2>
+    <ul>{% for topic in section.extra.topics %}<li>{{ topic }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+
+{% set projects = get_section(path="projects/_index.md") %}
+{% set blog = get_section(path="blog/_index.md") %}
+<section class="home-section" aria-labelledby="projects-heading">
+  <div class="section-heading">
+    <h2 id="projects-heading">주요 프로젝트</h2>
+    <a href="{{ projects.permalink }}">프로젝트 목록</a>
+  </div>
+  <ul class="entries">
+    {% set_global shown = 0 %}
+    {% for item in projects.pages %}
+      {% if item.extra.featured | default(value=false) and shown < 3 %}
+        {{ <entry.row item={item} /> }}
+        {% set_global shown = shown + 1 %}
+      {% endif %}
+    {% endfor %}
+    {% if shown == 0 %}<li class="empty">현재 소개된 프로젝트가 없습니다.</li>{% endif %}
+  </ul>
+</section>
+
+<section class="home-section" aria-labelledby="blog-heading">
+  <div class="section-heading">
+    <h2 id="blog-heading">최근 글</h2>
+    <a href="{{ blog.permalink }}">블로그 목록</a>
+  </div>
+  <ul class="entries">
+    {% for item in blog.pages %}
+      {% if loop.index > 4 %}{% break %}{% endif %}
+      {{ <entry.row item={item} /> }}
+    {% else %}
+      <li class="empty">아직 발행된 글이 없습니다.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock content %}

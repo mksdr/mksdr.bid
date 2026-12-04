@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-intro">
+  <h1>{{ section.title }}</h1>
+  <div class="lead">{{ section.content | safe }}</div>
+</header>
+{% if paginator.total_pages > 0 %}
+<nav class="link-list" aria-label="글 분류">
+  {% set tags = get_taxonomy(kind="tags") %}
+  {% set categories = get_taxonomy(kind="categories") %}
+  {% if tags.items %}<a href="{{ get_url(path='blog/tags/') }}">태그</a>{% endif %}
+  {% if categories.items %}<a href="{{ get_url(path='blog/categories/') }}">카테고리</a>{% endif %}
+  <a href="{{ get_url(path='atom.xml') }}">Atom 피드</a>
+</nav>
+{% endif %}
+<ul class="entries">
+  {% for item in paginator.pages %}
+    {{ <entry.row item={item} /> }}
+  {% else %}
+    <li class="empty">아직 발행된 글이 없습니다.</li>
+  {% endfor %}
+</ul>
+{{ <entry.pagination pager={paginator} /> }}
+{% endblock content %}

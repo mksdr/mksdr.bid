@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="{{ lang | default(value=config.default_language) }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  {% set title = config.title %}
+  {% set description = config.description %}
+  {% if section is defined %}
+    {% set title = section.title | default(value=config.title) %}
+    {% set description = section.description | default(value=config.description) %}
+  {% elif page is defined %}
+    {% set title = page.title | default(value=config.title) %}
+    {% set description = page.description | default(value=config.description) %}
+  {% endif %}
+  {% if term is defined %}{% set title = term.name %}{% endif %}
+  {% if taxonomy is defined %}
+    {% if taxonomy.name == "tags" %}{% set kind = "태그" %}{% else %}{% set kind = "카테고리" %}{% endif %}
+    {% if term is defined %}{% set title = kind ~ " · " ~ title %}{% else %}{% set title = kind %}{% endif %}
+    {% set description = "블로그 " ~ title %}
+  {% endif %}
+  {% if paginator is defined and paginator.current_index > 1 %}{% set title = title ~ " · " ~ paginator.current_index ~ "페이지" %}{% endif %}
+  <title>{% block title %}{{ title }}{% if title != config.title %} · {{ config.title }}{% endif %}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ description }}{% endblock description %}">
+  {% block canonical %}
+  {% if current_url is defined %}
+  <link rel="canonical" href="{{ current_url }}">
+  <meta property="og:url" content="{{ current_url }}">
+  {% endif %}
+  {% endblock canonical %}
+  <meta property="og:title" content="{% block og_title %}{{ title }}{% endblock og_title %}">
+  <meta property="og:description" content="{% block og_description %}{{ description }}{% endblock og_description %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
+  <meta property="og:site_name" content="{{ config.title }}">
+  {% block robots %}{% endblock robots %}
+  <link rel="icon" href="{{ get_url(path='favicon.svg') }}" type="image/svg+xml">
+  <link rel="alternate" href="{{ get_url(path='atom.xml') }}" type="application/atom+xml" title="{{ config.title }} Atom">
+  <link rel="stylesheet" href="{{ get_url(path='css/site.css') }}">
+  {% block styles %}{% endblock styles %}
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="wordmark" href="{{ get_url(path='') }}"{% if current_path is defined and current_path == "/" %} aria-current="page"{% endif %}>{{ config.title }}</a>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="{{ get_url(path='@/projects/_index.md') }}"{% if current_path is defined and current_path == "/projects/" %} aria-current="page"{% endif %}>프로젝트</a>
+        <a href="{{ get_url(path='@/blog/_index.md') }}"{% if current_path is defined and current_path == "/blog/" %} aria-current="page"{% endif %}>블로그</a>
+        <a href="{{ get_url(path='@/contact.md') }}"{% if current_path is defined and current_path == "/contact/" %} aria-current="page"{% endif %}>연락</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell site-main" tabindex="-1">
+    {% block content %}{% endblock content %}
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-row">
+      <p>{{ config.title }}</p>
+      <a href="{{ get_url(path='atom.xml') }}">Atom 피드</a>
+    </div>
+  </footer>
+</body>
+</html>

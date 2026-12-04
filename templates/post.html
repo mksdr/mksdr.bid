@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block og_type %}article{% endblock og_type %}
+{% block styles %}
+  {% if 'class="giallo' in page.content or 'class="z-' in page.content %}
+  <link rel="stylesheet" href="{{ get_url(path='giallo-light.css') }}" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="{{ get_url(path='giallo-dark.css') }}" media="(prefers-color-scheme: dark)">
+  {% endif %}
+{% endblock styles %}
+{% block content %}
+<article class="article">
+  <header class="page-intro">
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+    <p class="article-dates">
+      {% if page.date %}게시 {{ <entry.date value={page.date} /> }}{% endif %}
+      {% if page.updated %}<span>수정 {{ <entry.date value={page.updated} /> }}</span>{% endif %}
+    </p>
+    {% if page.taxonomies.tags or page.taxonomies.categories %}
+    <ul class="link-list article-topics">
+      {% for category in page.taxonomies.categories %}
+      <li><a href="{{ get_taxonomy_url(kind='categories', term=category) }}">카테고리 · {{ category }}</a></li>
+      {% endfor %}
+      {% for tag in page.taxonomies.tags %}
+      <li><a href="{{ get_taxonomy_url(kind='tags', term=tag) }}">태그 · {{ tag }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </header>
+  {% if page.toc %}
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">목차</h2>
+    {{ <entry.toc items={page.toc} /> }}
+  </nav>
+  {% endif %}
+  <div class="prose">{{ page.content | safe }}</div>
+</article>
+{% if page.higher or page.lower %}
+<nav class="post-nav" aria-label="이웃 글">
+  {% if page.higher %}<a href="{{ page.higher.permalink }}">이전 글 · {{ page.higher.title }}</a>{% endif %}
+  {% if page.lower %}<a href="{{ page.lower.permalink }}">다음 글 · {{ page.lower.title }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock content %}
