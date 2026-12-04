@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-intro">
+  <h1>{{ section.title }}</h1>
+  <div class="lead">{{ section.content | safe }}</div>
+</header>
+<ul class="entries">
+  {% for item in paginator.pages %}
+    {{ <entry.row item={item} /> }}
+  {% else %}
+    <li class="empty">현재 소개된 프로젝트가 없습니다.</li>
+  {% endfor %}
+</ul>
+{{ <entry.pagination pager={paginator} /> }}
+{% endblock content %}

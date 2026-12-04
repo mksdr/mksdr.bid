@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="article">
+  <header class="page-intro">
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p class="lead">{{ page.description }}</p>{% endif %}
+  </header>
+  {% if page.extra.purpose or page.extra.stack or page.extra.period or page.extra.status or page.extra.license %}
+  <dl class="details">
+    {% if page.extra.purpose %}<div><dt>목적</dt><dd>{{ page.extra.purpose }}</dd></div>{% endif %}
+    {% if page.extra.stack %}<div><dt>기술</dt><dd>{{ page.extra.stack | join(sep=", ") }}</dd></div>{% endif %}
+    {% if page.extra.period %}<div><dt>기간</dt><dd>{{ page.extra.period }}</dd></div>{% endif %}
+    {% if page.extra.status %}<div><dt>상태</dt><dd>{{ page.extra.status }}</dd></div>{% endif %}
+    {% if page.extra.license %}<div><dt>라이선스</dt><dd>{{ page.extra.license }}</dd></div>{% endif %}
+  </dl>
+  {% endif %}
+  {% if page.extra.repository or page.extra.website %}
+  <ul class="link-list">
+    {% if page.extra.repository %}<li><a href="{{ page.extra.repository }}">소스 저장소</a></li>{% endif %}
+    {% if page.extra.website %}<li><a href="{{ page.extra.website }}">웹사이트 또는 데모</a></li>{% endif %}
+  </ul>
+  {% endif %}
+  {% if page.content %}<div class="prose">{{ page.content | safe }}</div>{% endif %}
+</article>
+{% endblock content %}

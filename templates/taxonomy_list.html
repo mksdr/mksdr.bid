@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-intro">
+  <h1>{% if taxonomy.name == "tags" %}태그{% else %}카테고리{% endif %}</h1>
+</header>
+<ul class="entries">
+  {% for item in terms %}
+  <li class="entry"><a href="{{ item.permalink }}">{{ item.name }}</a><span class="meta">글 {{ item.page_count }}편</span></li>
+  {% else %}
+  <li class="empty">등록된 분류가 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock content %}

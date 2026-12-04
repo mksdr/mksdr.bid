@@ -1,0 +1,32 @@
+{% component entry.date(value) %}
+<time datetime="{{ value | date(format='%Y-%m-%d') }}">{{ value | date(format='%Y.%m.%d') }}</time>
+{% endcomponent %}
+
+{% component entry.row(item) %}
+<li class="entry">
+  <div>
+    <a class="entry-title" href="{{ item.permalink }}">{{ item.title }}</a>
+    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+  </div>
+  {% if item.date %}<span class="meta">{{ <entry.date value={item.date} /> }}</span>
+  {% elif item.extra.status %}<span class="meta">{{ item.extra.status }}</span>{% endif %}
+</li>
+{% endcomponent %}
+
+{% component entry.pagination(pager) %}
+{% if pager.number_pagers > 1 %}
+<nav class="pagination" aria-label="목록 페이지">
+  {% if pager.previous %}<a href="{{ pager.previous }}" rel="prev">이전 페이지</a>{% endif %}
+  <span class="meta">{{ pager.current_index }} / {{ pager.number_pagers }} 페이지</span>
+  {% if pager.next %}<a href="{{ pager.next }}" rel="next">다음 페이지</a>{% endif %}
+</nav>
+{% endif %}
+{% endcomponent %}
+
+{% component entry.toc(items) %}
+<ul>
+  {% for item in items %}
+  <li><a href="#{{ item.id }}">{{ item.title }}</a>{% if item.children %}{{ <entry.toc items={item.children} /> }}{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endcomponent %}

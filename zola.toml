@@ -1,0 +1,28 @@
+base_url = "https://mksdr.bid"
+title = "mksdr.bid"
+description = "프로젝트와 배움, 경험과 생각을 기록하는 개인 사이트"
+default_language = "ko"
+compile_sass = false
+build_search_index = false
+skip_content_templating = ["**/*.md"]
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+feed_limit = 20
+taxonomy_root = "blog"
+
+taxonomies = [
+  { name = "tags", paginate_by = 8 },
+  { name = "categories", paginate_by = 8 },
+]
+
+[extra]
+feed_created = "2026-12-05T00:00:00+09:00"
+
+[markdown]
+external_links_target_blank = false
+
+[markdown.highlighting]
+style = "class"
+light_theme = "github-light"
+dark_theme = "github-dark"
+error_on_missing_language = true
