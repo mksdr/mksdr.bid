@@ -36,10 +36,6 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12.12"
-      - uses: actions/setup-java@v5.0.0
-        with:
-          distribution: temurin
-          java-version: "21.0.8+9"
 
       - name: Install pinned tools
         shell: bash
@@ -50,15 +46,19 @@ jobs:
           curl -fsSL --retry 3 "https://github.com/getzola/zola/releases/download/v$ZOLA_VERSION/zola-v$ZOLA_VERSION-x86_64-unknown-linux-gnu.tar.gz" -o zola.tgz
           curl -fsSL --retry 3 "https://registry.npmjs.org/vnu-jar/-/vnu-jar-$VNU_VERSION.tgz" -o vnu.tgz
           curl -fsSL --retry 3 "https://registry.npmjs.org/axe-core/-/axe-core-$AXE_VERSION.tgz" -o axe.tgz
+          curl -fsSL --retry 3 "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jre_x64_linux_hotspot_21.0.8_9.tar.gz" -o temurin.tgz
           sha256sum -c <<'CHECKSUMS'
           8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4  zola.tgz
           4617d3e3234a40efce2eb42fa9c0fcc8abf85c33fffb8825bfd77563209d43b0  vnu.tgz
           0f2b4d7dcdf7d1219df8d1959ad68e565f51d14c3f0d88bb71cd59abeb956292  axe.tgz
+          968c283e104059dae86ea1d670672a80170f27a39529d815843ec9c1f0fa2a03  temurin.tgz
           CHECKSUMS
           tar -xzf zola.tgz zola
           tar -xzf vnu.tgz package/build/dist/vnu.jar
           tar -xzf axe.tgz package/axe.min.js
-          echo "$tools" >> "$GITHUB_PATH"
+          mkdir -p jre
+          tar -xzf temurin.tgz --strip-components=1 -C jre
+          printf '%s\n' "$tools" "$tools/jre/bin" >> "$GITHUB_PATH"
 
       - name: Check and build public and test content
         run: |
