@@ -74,11 +74,17 @@ a:focus-visible, [tabindex="-1"]:focus-visible {
   min-block-size: 2.75rem;
 }
 .wordmark {
+  gap: .55rem;
   color: var(--text);
   font-size: 1.13rem;
   font-weight: 750;
   letter-spacing: -.03em;
   text-decoration: none;
+}
+.wordmark-logo {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
 }
 .site-nav { display: flex; flex-wrap: wrap; gap: 0 clamp(.85rem, 4vw, 1.8rem); }
 .site-nav a { color: var(--text); text-decoration: none; }
