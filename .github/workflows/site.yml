@@ -114,8 +114,9 @@ jobs:
         shell: bash
         working-directory: ${{ runner.temp }}
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'mksdr-bid' }}
         run: |
           # A rerun of an older workflow must not replace the current site.
           latest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_REF" | cut -f 1)
@@ -124,31 +125,16 @@ jobs:
             exit 0
           fi
 
-          : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID secret or repository variable}"
           : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN secret}"
-          projects=()
-          for ((page = 1; ; page++)); do
-            response=$(curl --fail --silent --show-error --retry 3 \
-              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects?page=$page&per_page=10")
-            matches=$(jq -r --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" '
-              .result[]
-              | select(.source.type == "github" and .production_branch == $branch)
-              | select(([.source.config.owner, .source.config.repo_name] | join("/") | ascii_downcase) == ($repo | ascii_downcase))
-              | .name
-            ' <<< "$response")
-            if [[ -n "$matches" ]]; then
-              mapfile -t -O "${#projects[@]}" projects <<< "$matches"
-            fi
-            if [[ $(jq '.result | length' <<< "$response") -lt 10 ]]; then
-              break
-            fi
-          done
-          if [[ ${#projects[@]} -ne 1 ]]; then
-            echo "::error::Expected one Cloudflare Pages project linked to $GITHUB_REPOSITORY with $GITHUB_REF_NAME as its production branch. Found ${#projects[@]}."
+          project_url="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CLOUDFLARE_PAGES_PROJECT"
+          if ! production_branch=$(curl --fail --silent --show-error --retry 3 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$project_url" \
+            | jq -er '.result.production_branch | select(type == "string" and length > 0)'); then
+            echo "::error::Could not read the production branch for Pages project $CLOUDFLARE_PAGES_PROJECT. Check the project name and token scope."
             exit 1
           fi
 
           # Deploy outside the checkout so Wrangler does not inspect Git metadata.
           npx --yes wrangler@4.168.0 pages deploy "$GITHUB_WORKSPACE/public" \
-            --project-name "${projects[0]}" --branch "$GITHUB_REF_NAME"
+            --project-name "$CLOUDFLARE_PAGES_PROJECT" --branch "$production_branch"
