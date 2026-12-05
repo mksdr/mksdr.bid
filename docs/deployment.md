@@ -16,7 +16,7 @@
 
 ## 호스팅 환경별 적용 방법
 
-- **Cloudflare Pages**: Direct Upload로 아티팩트 디렉터리를 올린다. 응답 헤더는 배포 사본에 호스트 전용 `_headers` 파일을 넣거나 Cloudflare 대시보드 규칙으로 지정한다.
+- **Cloudflare Pages**: `main`에 푸시되면 GitHub Actions가 사이트를 검증한 뒤 Wrangler로 `public/`을 업로드한다. Pages의 Git 연동은 프로젝트를 식별하는 데 사용하고, Pages 자체의 운영·미리보기 자동 빌드는 끈다. 응답 헤더는 배포 사본에 호스트 전용 `_headers` 파일을 넣거나 Cloudflare 대시보드 규칙으로 지정한다.
 - **GitHub Pages**: Actions를 게시 소스로 설정하고 검증이 끝난 결과물을 Pages 아티팩트로 올려 배포한다. 커스텀 도메인(`mksdr.bid`)은 저장소 Pages 설정에 지정한다. GitHub Pages는 임의 HTTP 헤더 설정을 지원하지 않으므로, 엄격한 보안 헤더까지 직접 제어해야 한다면 별도 정적 호스트를 사용한다.
 - **Nginx**: `root`와 `index index.html`, `try_files $uri $uri/ =404`, `error_page 404 /404.html`을 설정한다. `404` 응답에도 보안 헤더를 빠뜨리지 않으려면 각 `add_header` 지시어 끝에 `always`를 붙인다.
 - **Caddy**: `root`와 `file_server`를 사용한다. `handle_errors` 블록으로 상태 코드를 유지한 채 `404.html`을 내려주고, `header` 지시어로 아래 보안 헤더를 적용한다.
