@@ -164,7 +164,7 @@ def check_feed(address, fixture):
     assert feed.tag == ATOM + "feed"
     assert feed.find(ATOM + "id") is not None
     assert feed.findtext(ATOM + "updated")
-    assert feed.findtext(ATOM + "author/" + ATOM + "name") == "mksdr.bid"
+    assert feed.findtext(ATOM + "author/" + ATOM + "name") == "mksdr"
     entries = feed.findall(ATOM + "entry")
     if fixture:
         assert any(entry.findtext(ATOM + "title") == "검증용 글 9" for entry in entries)

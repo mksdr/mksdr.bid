@@ -42,7 +42,7 @@
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header">
     <div class="shell header-row">
-      <a class="wordmark" href="{{ get_url(path='') }}"{% if current_path is defined and current_path == "/" %} aria-current="page"{% endif %}>{{ config.title }}</a>
+      <a class="wordmark" href="{{ get_url(path='') }}"{% if current_path is defined and current_path == "/" %} aria-current="page"{% endif %}><img class="wordmark-logo" src="{{ get_url(path='favicon.svg') }}" alt="" width="24" height="24"><span>{{ config.title }}</span></a>
       <nav class="site-nav" aria-label="주 메뉴">
         <a href="{{ get_url(path='@/projects/_index.md') }}"{% if current_path is defined and current_path == "/projects/" %} aria-current="page"{% endif %}>프로젝트</a>
         <a href="{{ get_url(path='@/blog/_index.md') }}"{% if current_path is defined and current_path == "/blog/" %} aria-current="page"{% endif %}>블로그</a>
@@ -55,7 +55,7 @@
   </main>
   <footer class="site-footer">
     <div class="shell footer-row">
-      <p>{{ config.title }}</p>
+      <p>© 2026 {{ config.extra.author | default(value=config.title) }}</p>
       <a href="{{ get_url(path='atom.xml') }}">Atom 피드</a>
     </div>
   </footer>
