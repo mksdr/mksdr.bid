@@ -1,23 +1,32 @@
 # 커밋 메시지 규칙
 
-커밋 제목은 `type(scope)!: description` 형식을 사용한다. 범위와 `!`는 선택 사항이다. 타입은 영문자로 시작하며, 영문자·숫자·하이픈을 사용할 수 있다. 필요한 본문과 푸터는 제목 다음에 빈 줄을 두고 추가한다.
+이 문서는 저장소의 변경 이력을 깔끔하게 남기고 CI 검사를 통과하기 위한 커밋 제목 규칙을 정리한다.
 
-- `feat(site): add project index`
-- `fix: correct the Atom link`
-- `refactor(urls)!: rename archived project paths`
+## 기본 형식
 
-## 로컬 훅 활성화
+커밋 제목은 **Conventional Commits** 형식(`type(scope)!: description`)을 따른다. `scope`와 `!`(호환성이 깨지는 변경)는 필요할 때만 붙인다. 자세한 본문이나 푸터가 필요하면 제목 아래 한 줄을 비우고 작성한다.
 
-복제본마다 저장소 루트에서 한 번 실행한다. Git for Windows에 포함된 셸로도 동작한다.
+- `type`은 영문자로 시작해야 하며 영문자·숫자·하이픈(`-`)을 쓸 수 있다.
+- 콜론(`:`) 뒤에는 공백을 한 칸 띄우고 설명을 적는다.
+
+| 자주 쓰는 타입 | 의미 | 예시 |
+| --- | --- | --- |
+| `feat` | 새 글, 프로젝트, 페이지, 기능 추가 | `feat(site): add project index` |
+| `fix` | 오타, 깨진 링크, 스타일/동작 오류 수정 | `fix: correct the Atom link` |
+| `docs` | README, 가이드 등 문서 수정 | `docs: rewrite README and deployment guide` |
+| `refactor` | 동작이나 URL 구조는 유지·개선하는 코드 정리 | `refactor(urls)!: rename archived project paths` |
+| `ci` | GitHub Actions 워크플로 및 검증 환경 수정 | `ci: pin Zola version to 0.23.6` |
+
+## 로컬 훅으로 미리 검사하기 (선택)
+
+커밋할 때마다 내 컴퓨터에서 제목 형식을 자동으로 확인하려면, 저장소 루트에서 아래 명령을 한 번 실행한다. Git for Windows에 포함된 셸에서도 동작하며 VS Code나 JetBrains IDE에서 커밋할 때도 같이 적용된다.
 
 ```sh
 git config --local core.hooksPath .githooks
 ```
 
-기존 훅 경로가 있다면 `git config --show-origin --get core.hooksPath`로 위치를 확인하고, 기존 훅을 유지하면서 `.githooks/commit-msg`의 검사 호출을 연결한다. JetBrains나 VS Code에서 커밋해도 같은 Git 훅 설정을 적용한다.
+이미 다른 `core.hooksPath`를 쓰고 있다면 `git config --show-origin --get core.hooksPath`로 기존 경로를 먼저 확인한 뒤, 기존 훅을 유지하면서 [.githooks/commit-msg](../.githooks/commit-msg)의 검사 호출만 연결한다. 형식 오류가 뜨면 제목을 고쳐 다시 커밋하고, 이미 만든 커밋을 수정할 때는 해당 브랜치의 공유 상태를 먼저 확인한다.
 
-형식 오류가 나면 제목을 고쳐 다시 커밋한다. 이미 만든 커밋을 고칠 때는 해당 브랜치의 협업 상태를 먼저 확인한다.
+## GitHub PR 자동 검사
 
-## GitHub
-
-`main`으로 보내는 PR에서 새로 추가된 커밋의 메시지를 검사한다. 잘못된 제목이 있으면 Actions 로그에 해당 커밋 ID가 표시된다. 검사 통과 후 rebase 방식으로 병합한다. PR 제목과 커밋 본문은 이 검사에서 자유롭게 작성할 수 있다.
+`main` 브랜치로 PR을 열면 새로 추가된 커밋의 제목을 모두 검사한다. 규칙에 어긋난 제목이 있으면 Actions 로그에 해당 커밋 ID가 표시된다. 검사를 통과한 PR은 rebase 방식으로 병합하며, PR 제목과 커밋 본문은 이 검사 대상에서 제외되므로 자유롭게 작성해도 된다.
