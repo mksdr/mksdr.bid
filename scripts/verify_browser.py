@@ -114,6 +114,8 @@ def check_no_javascript(browser, address, fixture):
             assert not external and not errors, (external, errors)
             print(f"No JavaScript: {viewport['width']} px, {scheme}, {'fixture' if fixture else 'public'}")
         finally:
+            # Chromium may still be fetching the favicon after the page loads.
+            context.unroute_all(behavior="wait")
             context.close()
 
 
@@ -154,6 +156,7 @@ def check_accessibility(browser, address, root, axe):
             assert not external and not errors, (external, errors)
             print(f"axe WCAG A/AA and 320 px reflow: {audited} pages, {color_scheme}, {root.name}")
         finally:
+            context.unroute_all(behavior="wait")
             context.close()
 
 
